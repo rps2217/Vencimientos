@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html.dark {
+    color-scheme: dark;
+    background-color: #020617;
+    color: #f8fafc;
+  }
+
+  /* Variant 2: Oscuro Gris Neutro (Zinc / Charcoal) */
+  html.dark.theme-gray {
+    background-color: #09090b !important;
+    color: #f4f4f5;
+    --color-slate-950: #09090b;
+    --color-slate-900: #18181b;
+    --color-slate-800: #27272a;
+    --color-slate-700: #3f3f46;
+    --color-slate-600: #52525b;
+    --color-slate-500: #71717a;
+    --color-slate-400: #a1a1aa;
+    --color-slate-300: #d4d4d8;
+    --color-slate-200: #e4e4e7;
+    --color-slate-100: #f4f4f5;
+    --color-slate-50:  #fafafa;
+  }
+
+}
+
+@layer components {
+  .app-panel {
+    @apply rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm bg-white dark:bg-slate-900;
+  }
+  
+  .app-input {
+    @apply rounded-lg border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100;
+  }
+
+  .app-button {
+    @apply px-4 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+}
+
+/* Foco visible claro para navegación por teclado (botones y enlaces) */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid rgb(37 99 235);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Concepto tablet: en dispositivos táctiles, todo botón e input mide al
+   menos 44px de alto (objetivo táctil recomendado) y los campos usan 16px
+   para evitar el zoom automático en iOS. No afecta al layout con mouse.
+   Se excluyen los switches (w-9) para no deformar su píldora. */
+@media (pointer: coarse) {
+  button:not([class~="w-9"]) {
+    min-height: 44px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    flex-shrink: 0;
+    height: 22px;
+    width: 22px;
+  }
+}
+
+@media print {
+  @page {
+    /* 0 margin is mandatory for continuous thermal rolls */
+    margin: 0;
+    /* Clean fallback for browser print dialog */
+    size: auto;
+  }
+  
+  html, body {
+    background-color: white !important;
+    color: black !important;
+    font-family: 'Courier New', Courier, monospace !important;
+    -webkit-font-smoothing: antialiased;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Reset root so it wraps strictly around printed content without stretching */
+  #root {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    display: block !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Neutralize screen full-viewport classes in print mode */
+  .h-screen,
+  .min-h-screen,
+  .h-full,
+  .flex-1 {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: none !important;
+  }
+
+  /* Hide screen-only navigation, modals, backdrops and floating UI */
+  nav,
+  aside,
+  header,
+  footer,
+  .fixed,
+  .print\:hidden,
+  [data-no-print="true"] {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+  }
+
+  /* Base page print layout - Force portrait default and zero margins */
+  @page {
+    size: portrait;
+    margin: 0mm;
+  }
+
+  /* Thermal ticket container */
+  #thermal-ticket-root {
+    display: block !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+
+/* Animaciones de entrada (antes motion/react en ConfirmDialog y toasts) */
+@keyframes app-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes app-dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.95) } to { opacity: 1; transform: translateY(0) scale(1) } }
+@keyframes app-toast-in { from { opacity: 0; transform: translateY(20px) scale(0.95) } to { opacity: 1; transform: translateY(0) scale(1) } }
+.animate-app-fade { animation: app-fade-in 0.15s ease-out }
+.animate-app-dialog { animation: app-dialog-in 0.15s ease-out }
+.animate-app-toast { animation: app-toast-in 0.2s ease-out }
